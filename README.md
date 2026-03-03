@@ -1,6 +1,6 @@
 # rcrontab
 
-`rcrontab` 是一个运行在 `systemd` 下的定时任务服务，目标是替代不稳定的 `crontab`。
+`rcrontab` 是一个运行在 `systemd` 下的定时任务服务，目标是替代onekvm 里不稳定的 `crontab`。
 
 核心能力：
 
