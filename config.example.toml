@@ -1,0 +1,78 @@
+timezone = "Asia/Shanghai"
+default_notify_before_minutes = 5
+default_task_timeout_secs = 600
+default_task_max_output_chars = 4000
+
+# Crontab-like expression:
+# 5 fields  : minute hour day month weekday  (Linux crontab style)
+# 6/7 fields: supports seconds (and optional year) as well
+
+[[tasks]]
+name = "disk-check"
+schedule = "*/10 * * * *"
+command = "df -h"
+type = "command"
+notify_before_minutes = 1
+notify_after = true
+timeout_secs = 120
+max_output_chars = 4000
+enabled = true
+
+[[tasks]]
+name = "nightly-reboot"
+schedule = "30 3 * * *"
+command = "shutdown -r now"
+type = "reboot"
+notify_before_minutes = 10
+notify_after = true
+# reboot-like tasks automatically skip post notification
+timeout_secs = 0
+max_output_chars = 2000
+enabled = false
+
+[notifications.email]
+enabled = false
+smtp_host = "smtp.example.com"
+smtp_port = 587
+use_starttls = true
+use_tls = false
+username = "bot@example.com"
+password = "app_password"
+from = "bot@example.com"
+to = ["user1@example.com", "user2@example.com"]
+subject = "[rcrontab][{phase}] {task_name} on {hostname}"
+body = """
+Phase: {phase}
+Host: {hostname}
+Task: {task_name}
+Schedule: {schedule}
+Command: {command}
+Now: {now}
+Planned Time: {planned_time}
+Minutes Left: {minutes_left}
+Status: {status}
+Exit Code: {exit_code}
+Duration(ms): {duration_ms}
+Log:
+{log}
+"""
+
+[notifications.external_push]
+enabled = false
+url = "http://127.0.0.1:3000/api/post/send"
+token = "YOUR_CHAT_TOKEN"
+message = "[{phase}] task={task_name}, host={hostname}, planned={planned_time}, status={status}, log={log}"
+image = ""
+images = []
+file_path = ""
+file_name = ""
+timeout_secs = 10
+
+[[notifications.webhooks]]
+name = "custom-webhook-json"
+enabled = false
+method = "POST"
+url = "https://example.com/hook/task"
+headers = { Authorization = "Bearer YOUR_TOKEN", Content-Type = "application/json" }
+body = "{\"phase\":\"{phase}\",\"task\":\"{task_name}\",\"command\":\"{command}\",\"status\":\"{status}\",\"exit_code\":\"{exit_code}\",\"duration_ms\":\"{duration_ms}\",\"planned_time\":\"{planned_time}\",\"hostname\":\"{hostname}\"}"
+timeout_secs = 10

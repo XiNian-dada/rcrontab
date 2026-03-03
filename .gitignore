@@ -1,0 +1,16 @@
+# Rust build output
+/target
+
+# Local runtime config / secrets
+/config.toml
+/.env
+/.env.*
+
+# macOS / editor noise
+.DS_Store
+.vscode/
+.idea/
+
+# Logs and temp files
+*.log
+*.tmp
